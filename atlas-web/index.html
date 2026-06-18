@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atlas 2.0 - Permit Module Configuration</title>
+    <title>EPL Atlas 2.0 - Enterprise Permitting & Licensing Configuration</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,7 +11,12 @@
         <!-- Header -->
         <header class="header">
             <div class="header-content">
-                <h1>Atlas 2.0</h1>
+                <button class="hamburger-menu" onclick="toggleHamburgerMenu()" aria-label="Main navigation menu">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+                <h1>EPL Atlas 2.0</h1>
                 <div class="project-info">
                     <span class="project-name" id="projectName">Permit Module - [Process Name]</span>
                 </div>
@@ -19,6 +24,24 @@
                     <button class="btn btn-secondary" onclick="saveDraft()">Save Draft</button>
                     <button class="btn btn-primary" onclick="exportData()">Export</button>
                 </div>
+            </div>
+
+            <!-- Hamburger Dropdown Menu -->
+            <div class="hamburger-dropdown" id="hamburgerMenu">
+                <nav class="hamburger-nav" id="hamburgerNavContent">
+                    <div id="clientHomeLink"></div>
+                    <a href="#landing" class="hamburger-nav-item" onclick="navigateToPage('landing')">
+                        <span class="hamburger-icon">🏠</span>
+                        <span>All Clients</span>
+                    </a>
+                    <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid var(--border);" id="modulesSeparator">
+                    <div id="dynamicModules"></div>
+                    <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid var(--border);">
+                    <a href="#global" class="hamburger-nav-item" onclick="navigateToPage('global')">
+                        <span class="hamburger-icon">🌐</span>
+                        <span>Global Decisions</span>
+                    </a>
+                </nav>
             </div>
         </header>
 

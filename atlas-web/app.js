@@ -758,7 +758,7 @@ function getPlanningSectionContent(sectionId) {
                             </label>
                         </div>
                     </div>
-                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="saveDraft()">Save Application Type</button>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="saveApplicationType()">Save Application Type</button>
                 </div>
 
                 <div class="card">
@@ -776,11 +776,31 @@ function getPlanningSectionContent(sectionId) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
-                                        No application types configured yet. Add your first application type above.
-                                    </td>
-                                </tr>
+                                ${(() => {
+                                    const appTypes = appState.currentModule?.data?.applicationTypes || [];
+                                    if (appTypes.length === 0) {
+                                        return `
+                                            <tr>
+                                                <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                                    No application types configured yet. Fill in the form above and click "Save Application Type".
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }
+                                    return appTypes.map(appType => `
+                                        <tr>
+                                            <td><strong>${appType.name}</strong></td>
+                                            <td>${appType.category || 'N/A'}</td>
+                                            <td>${appType.reviewLevel || 'N/A'}</td>
+                                            <td>${appType.reviewPeriod ? appType.reviewPeriod + ' days' : 'N/A'}</td>
+                                            <td>${appType.requiresPublicHearing ? '✓' : '-'}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-secondary" onclick="editApplicationType(${appType.id})">Edit</button>
+                                                <button class="btn btn-sm btn-danger" onclick="deleteApplicationType(${appType.id})">Delete</button>
+                                            </td>
+                                        </tr>
+                                    `).join('');
+                                })()}
                             </tbody>
                         </table>
                     </div>
@@ -3096,9 +3116,100 @@ function getLicensingSectionContent(sectionId) {
     return sections[sectionId] || `<div class="page-container"><h2>Licensing Module - ${sectionId}</h2><p>Configuration section coming soon...</p></div>`;
 }
 
-// Stub functions for buttons/actions that aren't fully implemented yet
+// Save Application Type - validates all required fields
+function saveApplicationType() {
+    // Get all form fields
+    const formData = {
+        name: document.querySelector('input[placeholder="e.g., Site Plan Review"]')?.value || '',
+        abbreviation: document.querySelector('input[placeholder="e.g., SPR"]')?.value || '',
+        category: document.querySelectorAll('.form-control')[2]?.value || '',
+        reviewLevel: document.querySelectorAll('.form-control')[3]?.value || '',
+        numberingScheme: document.querySelector('input[placeholder="e.g., SPR-YYYY-####"]')?.value || '',
+        reviewPeriod: document.querySelector('input[placeholder="30"]')?.value || '',
+        description: document.querySelector('textarea[placeholder*="Brief description"]')?.value || '',
+        requiresPublicHearing: document.querySelectorAll('input[type="checkbox"]')[0]?.checked || false,
+        requiresNeighborhoodNotice: document.querySelectorAll('input[type="checkbox"]')[1]?.checked || false
+    };
+
+    // Validate required fields
+    if (!formData.name) {
+        alert('Please enter an Application Type Name (required field)');
+        return;
+    }
+
+    // Check if we have a current module
+    if (!appState.currentModule) {
+        alert('No module selected. Please select a module from the client dashboard.');
+        return;
+    }
+
+    // Create application type object
+    const appType = {
+        id: Date.now(),
+        ...formData,
+        createdAt: new Date().toISOString(),
+        lastModified: new Date().toISOString()
+    };
+
+    // Initialize data structure if needed
+    if (!appState.currentModule.data) {
+        appState.currentModule.data = {};
+    }
+    if (!appState.currentModule.data.applicationTypes) {
+        appState.currentModule.data.applicationTypes = [];
+    }
+
+    // Add to module data
+    appState.currentModule.data.applicationTypes.push(appType);
+
+    // Find the module in the client's modules array and update it
+    const moduleIndex = appState.currentClient.modules.findIndex(m => m.id === appState.currentModule.id);
+    if (moduleIndex !== -1) {
+        appState.currentClient.modules[moduleIndex] = appState.currentModule;
+    }
+
+    // Save to localStorage
+    saveToLocalStorage();
+
+    // Re-render the section to show the new item
+    navigateToModuleSection('planning', 'planning-application-types');
+
+    showSaveIndicator('✓ Application Type Saved');
+}
+
+// Add Application Type button - just shows message
 function addApplicationType() {
-    alert('Add Application Type functionality coming soon. For now, use the form above to configure application types.');
+    alert('Fill in all required fields in the form above, then click "Save Application Type" to add it to the list.');
+}
+
+function editApplicationType(id) {
+    alert('Edit functionality coming soon. For now, you can delete and re-add the item.');
+}
+
+function deleteApplicationType(id) {
+    if (!confirm('Are you sure you want to delete this application type?')) {
+        return;
+    }
+
+    if (!appState.currentModule?.data?.applicationTypes) {
+        return;
+    }
+
+    // Remove from array
+    appState.currentModule.data.applicationTypes = appState.currentModule.data.applicationTypes.filter(
+        item => item.id !== id
+    );
+
+    // Update in client modules
+    const moduleIndex = appState.currentClient.modules.findIndex(m => m.id === appState.currentModule.id);
+    if (moduleIndex !== -1) {
+        appState.currentClient.modules[moduleIndex] = appState.currentModule;
+    }
+
+    // Save and refresh
+    saveToLocalStorage();
+    navigateToModuleSection('planning', 'planning-application-types');
+    showSaveIndicator('✓ Application Type Deleted');
 }
 
 function addFee() {
@@ -3134,6 +3245,12 @@ function addCustomField() {
 }
 
 function showAddModuleDialog() {
+    // Check if a client is selected
+    if (!appState.currentClient || !appState.currentClient.name) {
+        alert('Please create or select a client first before adding modules.');
+        return;
+    }
+
     const dialogHTML = `
         <div id="addModuleDialog" class="dialog-overlay" onclick="closeDialog(event)">
             <div class="dialog-content" onclick="event.stopPropagation()">

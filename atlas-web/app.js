@@ -2894,32 +2894,434 @@ function getCodeSectionContent(sectionId) {
                 <div class="section-header">
                     <h2>Violation Library</h2>
                     <p class="section-description">Configure violation codes and descriptions</p>
+                    <button class="btn btn-primary" onclick="addViolation()">+ Add Violation</button>
                 </div>
                 <div class="card">
                     <h3>Violation Configuration</h3>
                     <div class="form-grid">
                         <div class="form-group">
                             <label>Code Number <span class="required">*</span></label>
-                            <input type="text" class="form-control" placeholder="e.g., 12.34.567">
+                            <input type="text" id="codeNumber" class="form-control" placeholder="e.g., 12.34.567">
                         </div>
                         <div class="form-group">
                             <label>Code Description</label>
-                            <input type="text" class="form-control" placeholder="Brief description">
+                            <input type="text" id="codeDescription" class="form-control" placeholder="Brief description">
                         </div>
-                        <div class="form-group full-width">
-                            <label>Code Text</label>
-                            <textarea class="form-control" rows="4" placeholder="Full text of the code..."></textarea>
+                        <div class="form-group">
+                            <label>Code Category</label>
+                            <select id="codeCategory" class="form-control">
+                                <option>Select Category</option>
+                                <option>Property Maintenance</option>
+                                <option>Zoning</option>
+                                <option>Building</option>
+                                <option>Health & Safety</option>
+                                <option>Environmental</option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label>Default Priority</label>
-                            <select class="form-control">
+                            <select id="codePriority" class="form-control">
                                 <option>High</option>
                                 <option>Medium</option>
                                 <option>Low</option>
                             </select>
                         </div>
+                        <div class="form-group full-width">
+                            <label>Code Text</label>
+                            <textarea id="codeText" class="form-control" rows="4" placeholder="Full text of the code..."></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Corrective Action</label>
+                            <textarea id="correctiveAction" class="form-control" rows="3" placeholder="What needs to be done to correct this violation..."></textarea>
+                        </div>
                     </div>
                     <button class="btn btn-primary" style="margin-top: 1rem;" onclick="saveDraft()">Save Violation</button>
+                </div>
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Configured Violations</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Code Number</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                        No violations configured yet. Add violations using the form above.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `,
+        'code-workflow': `
+            <div class="page-container">
+                <div class="section-header">
+                    <h2>Workflow Configuration</h2>
+                    <p class="section-description">Define workflow steps and actions for code cases</p>
+                    <button class="btn btn-primary" onclick="addWorkflowStep()">+ Add Step</button>
+                </div>
+                <div class="card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Step/Action</th>
+                                    <th>Name</th>
+                                    <th>Priority</th>
+                                    <th>Display Order</th>
+                                    <th>Type</th>
+                                    <th>Allow Redo</th>
+                                    <th>Auto Fill</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Step</td>
+                                    <td>Initial Complaint</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>Intake</td>
+                                    <td>✓</td>
+                                    <td>-</td>
+                                    <td>
+                                        <button class="btn-icon">✏️</button>
+                                        <button class="btn-icon">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Step</td>
+                                    <td>Investigation</td>
+                                    <td>2</td>
+                                    <td>2</td>
+                                    <td>Field Visit</td>
+                                    <td>✓</td>
+                                    <td>-</td>
+                                    <td>
+                                        <button class="btn-icon">✏️</button>
+                                        <button class="btn-icon">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Action</td>
+                                    <td>Issue Notice</td>
+                                    <td>3</td>
+                                    <td>3</td>
+                                    <td>Notification</td>
+                                    <td>-</td>
+                                    <td>✓</td>
+                                    <td>
+                                        <button class="btn-icon">✏️</button>
+                                        <button class="btn-icon">🗑️</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `,
+        'code-inspections': `
+            <div class="page-container">
+                <div class="section-header">
+                    <h2>Inspections</h2>
+                    <p class="section-description">Configure inspection types for code enforcement</p>
+                    <button class="btn btn-primary" onclick="addInspection()">+ Add Inspection</button>
+                </div>
+                <div class="card">
+                    <h3>Inspection Configuration</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Inspection Name <span class="required">*</span></label>
+                            <input type="text" class="form-control" placeholder="e.g., Property Compliance Check">
+                        </div>
+                        <div class="form-group">
+                            <label>Inspection Description</label>
+                            <input type="text" class="form-control" placeholder="Brief description">
+                        </div>
+                        <div class="form-group">
+                            <label>Prefix</label>
+                            <input type="text" class="form-control" placeholder="e.g., PCC">
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select class="form-control">
+                                <option>Code Enforcement</option>
+                                <option>Building</option>
+                                <option>Fire</option>
+                                <option>Health</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Assignment Type</label>
+                            <select class="form-control">
+                                <option>Auto-Assign</option>
+                                <option>Manual</option>
+                                <option>Round Robin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Recurring Cycle</label>
+                            <select class="form-control">
+                                <option>None</option>
+                                <option>Weekly</option>
+                                <option>Monthly</option>
+                                <option>Quarterly</option>
+                                <option>Annually</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="saveDraft()">Save Inspection</button>
+                </div>
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Configured Inspections</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Assignment</th>
+                                    <th>Recurring</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                        No inspections configured yet.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `,
+        'code-documents': `
+            <div class="page-container">
+                <div class="section-header">
+                    <h2>Required Documents</h2>
+                    <p class="section-description">Configure required documents for code cases</p>
+                    <button class="btn btn-primary" onclick="addDocument()">+ Add Document</button>
+                </div>
+                <div class="card">
+                    <h3>Document Configuration</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Document Name <span class="required">*</span></label>
+                            <input type="text" class="form-control" placeholder="e.g., Property Photos">
+                        </div>
+                        <div class="form-group">
+                            <label>Document Type</label>
+                            <select class="form-control">
+                                <option>Photo/Image</option>
+                                <option>PDF</option>
+                                <option>Word Document</option>
+                                <option>Spreadsheet</option>
+                                <option>Any</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Required For</label>
+                            <select class="form-control">
+                                <option>All Cases</option>
+                                <option>Specific Violation Types</option>
+                                <option>Investigation Phase</option>
+                                <option>Enforcement Phase</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" style="margin-right: 0.5rem;">
+                                Required
+                            </label>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Description</label>
+                            <textarea class="form-control" rows="2" placeholder="Description of what this document should contain..."></textarea>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="saveDraft()">Save Document</button>
+                </div>
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Configured Documents</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Document Name</th>
+                                    <th>Type</th>
+                                    <th>Required For</th>
+                                    <th>Required</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                        No documents configured yet.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `,
+        'code-fees': `
+            <div class="page-container">
+                <div class="section-header">
+                    <h2>Fee Configuration</h2>
+                    <p class="section-description">Configure fees for code enforcement cases</p>
+                    <button class="btn btn-primary" onclick="addFee()">+ Add Fee</button>
+                </div>
+                <div class="card">
+                    <h3>Fee Details</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Fee Name <span class="required">*</span></label>
+                            <input type="text" id="feeName" class="form-control" placeholder="e.g., Reinspection Fee">
+                            <div class="char-counter">
+                                <span id="feeNameCounter">0</span> / 50 characters
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Fee Amount <span class="required">*</span></label>
+                            <div class="input-group">
+                                <span class="input-prefix">$</span>
+                                <input type="number" class="form-control" placeholder="0.00" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Fee Type</label>
+                            <select class="form-control">
+                                <option>Flat Fee</option>
+                                <option>Hourly</option>
+                                <option>Daily</option>
+                                <option>Per Violation</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Applied At</label>
+                            <select class="form-control">
+                                <option>Case Opening</option>
+                                <option>Notice Issued</option>
+                                <option>Reinspection</option>
+                                <option>Hearing</option>
+                                <option>Manual</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Fee Description</label>
+                            <textarea class="form-control" rows="2" placeholder="When and why this fee is charged..."></textarea>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="saveDraft()">Save Fee</button>
+                </div>
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Configured Fees</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Fee Name</th>
+                                    <th>Amount</th>
+                                    <th>Type</th>
+                                    <th>Applied At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                        No fees configured yet.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `,
+        'code-custom-fields': `
+            <div class="page-container">
+                <div class="section-header">
+                    <h2>Custom Fields</h2>
+                    <p class="section-description">Define custom fields for code enforcement cases</p>
+                    <button class="btn btn-primary" onclick="addCustomField()">+ Add Custom Field</button>
+                </div>
+                <div class="card">
+                    <h3>Custom Field Configuration</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Field Name <span class="required">*</span></label>
+                            <input type="text" class="form-control" placeholder="e.g., Complaint Source">
+                        </div>
+                        <div class="form-group">
+                            <label>Field Type <span class="required">*</span></label>
+                            <select class="form-control">
+                                <option>Text</option>
+                                <option>Number</option>
+                                <option>Date</option>
+                                <option>Dropdown</option>
+                                <option>Multi-Select</option>
+                                <option>Yes/No</option>
+                                <option>Text Area</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Display Order</label>
+                            <input type="number" class="form-control" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" style="margin-right: 0.5rem;">
+                                Required Field
+                            </label>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Field Options (for dropdown/multi-select, one per line)</label>
+                            <textarea class="form-control" rows="4" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Help Text</label>
+                            <input type="text" class="form-control" placeholder="Guidance text for users">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="saveDraft()">Save Custom Field</button>
+                </div>
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Configured Custom Fields</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Field Name</th>
+                                    <th>Type</th>
+                                    <th>Required</th>
+                                    <th>Display Order</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                        No custom fields configured yet.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         `
